@@ -54,9 +54,18 @@ def marcar(accion: str) -> None:
 
     log.info(f'Iniciando fichada de {accion.upper()}...')
 
+    # User-Agent de Chrome desktop: los botones de fichada solo se habilitan
+    # cuando el sitio detecta un navegador de PC (no móvil ni headless genérico)
+    UA_DESKTOP = (
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+        'AppleWebKit/537.36 (KHTML, like Gecko) '
+        'Chrome/125.0.0.0 Safari/537.36'
+    )
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
-        page = browser.new_page()
+        context = browser.new_context(user_agent=UA_DESKTOP)
+        page = context.new_page()
 
         try:
             page.goto(URL, wait_until='networkidle')
@@ -130,6 +139,7 @@ def marcar(accion: str) -> None:
             sys.exit(1)
 
         finally:
+            context.close()
             browser.close()
 
 
